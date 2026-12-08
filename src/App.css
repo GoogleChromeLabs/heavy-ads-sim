@@ -1,0 +1,177 @@
+/**
+ * Copyright 2026 Google LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/* =============================================================================
+   App-specific styles - Heavy Ads Simulator
+   ============================================================================= */
+
+.app {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   APP BAR
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.app-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--md-space-3) var(--md-space-4);
+    background-color: var(--md-surface-container);
+    border-bottom: 1px solid var(--md-outline-variant);
+    backdrop-filter: blur(8px);
+}
+
+.app-bar-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-3);
+    color: var(--md-primary);
+}
+
+.app-bar-title {
+    font-size: var(--md-title-large);
+    font-weight: 600;
+    color: var(--md-on-surface);
+    margin: 0;
+}
+
+.app-bar-status {
+    display: none;
+}
+
+@media (min-width: 600px) {
+    .app-bar {
+        padding: var(--md-space-3) var(--md-space-6);
+    }
+
+    .app-bar-status {
+        display: flex;
+    }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   MAIN CONTENT
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.main-content {
+    flex: 1;
+    padding: var(--md-space-4) 0;
+}
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 var(--md-space-4);
+}
+
+@media (min-width: 600px) {
+    .main-content {
+        padding: var(--md-space-6) 0;
+    }
+
+    .container {
+        padding: 0 var(--md-space-6);
+    }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   LAYOUT GRID
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.layout-grid {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-6);
+}
+
+.left-column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-6);
+}
+
+.right-column {
+    min-height: 400px;
+}
+
+/* Desktop: Two-column layout */
+@media (min-width: 905px) {
+    .layout-grid {
+        display: grid;
+        grid-template-columns: 1fr 400px;
+        gap: var(--md-space-6);
+        align-items: start;
+    }
+
+    .right-column {
+        position: sticky;
+        top: calc(64px + var(--md-space-6));
+        /* Header height + spacing */
+        max-height: calc(100vh - 64px - var(--md-space-12));
+        /* Let the report panel shrink to fit so its list scrolls instead of overflowing the footer */
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    .right-column > .report-panel {
+        flex: 1 1 auto;
+        height: auto;
+        min-height: 0;
+    }
+}
+
+@media (min-width: 1200px) {
+    .layout-grid {
+        grid-template-columns: 1fr 480px;
+    }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   FOOTER
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.app-footer {
+    padding: var(--md-space-4) var(--md-space-4);
+    text-align: center;
+    border-top: 1px solid var(--md-outline-variant);
+    background-color: var(--md-surface-container);
+}
+
+.app-footer p {
+    font-size: var(--md-body-small);
+    color: var(--md-on-surface-variant);
+    margin: 0;
+}
+
+.app-footer a {
+    color: var(--md-primary);
+    text-decoration: none;
+    margin-left: var(--md-space-1);
+}
+
+.app-footer a:hover {
+    text-decoration: underline;
+}
+
+.app-footer a + a::before {
+    content: '·';
+    display: inline-block;
+    margin-right: var(--md-space-1);
+    color: var(--md-on-surface-variant);
+}
+
+@media (min-width: 600px) {
+    .app-footer {
+        padding: var(--md-space-4) var(--md-space-6);
+    }
+}

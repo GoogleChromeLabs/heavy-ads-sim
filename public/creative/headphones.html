@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<!--
+ Copyright 2026 Google LLC
+ SPDX-License-Identifier: Apache-2.0
+-->
+
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura Studio — Display Ad</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            position: relative;
+            width: 300px;
+            height: 250px;
+            overflow: hidden;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: #14171c;
+            color: #f8fafc;
+            user-select: none;
+        }
+
+        .hero-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: right center;
+        }
+
+        .scrim {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                104deg,
+                rgba(11, 14, 20, 0.94) 0%,
+                rgba(11, 14, 20, 0.78) 46%,
+                rgba(11, 14, 20, 0.14) 100%
+            );
+        }
+
+        .ad-shell {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+            padding: 14px 16px;
+        }
+
+        .top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: #e2e8f0;
+        }
+
+        .ad-badge {
+            font-size: 9px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #cbd5e1;
+            backdrop-filter: blur(6px);
+        }
+
+        .copy {
+            max-width: 168px;
+        }
+
+        .headline {
+            font-size: 18px;
+            font-weight: 700;
+            line-height: 1.16;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }
+
+        .subcopy {
+            font-size: 11px;
+            line-height: 1.35;
+            color: #cbd5e1;
+        }
+
+        .cta-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 10px;
+            padding: 5px 11px;
+            border-radius: 999px;
+            background: #f8fafc;
+            color: #0f172a;
+            font-size: 10.5px;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+        }
+
+        .telemetry {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            padding: 7px 10px;
+            border-radius: 8px;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(8px);
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 10.5px;
+            font-weight: 500;
+            font-variant-numeric: tabular-nums;
+            color: #e2e8f0;
+        }
+
+        .spinner {
+            width: 10px;
+            height: 10px;
+            border: 1.75px solid rgba(255, 255, 255, 0.28);
+            border-top-color: #38bdf8;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: none;
+            flex-shrink: 0;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .progress {
+            width: 100%;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.16);
+            border-radius: 2px;
+            overflow: hidden;
+            display: none;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #38bdf8, #818cf8);
+            border-radius: 2px;
+            transition: width 0.15s linear;
+        }
+    </style>
+</head>
+
+<body>
+    <img class="hero-img" src="/ad_preview.jpg" alt="Aura Studio wireless headphones">
+    <div class="scrim"></div>
+
+    <div class="ad-shell">
+        <div class="top-row">
+            <span class="brand">Aura Studio</span>
+            <span class="ad-badge">Sponsored</span>
+        </div>
+
+        <div class="copy">
+            <h1 class="headline">Studio Reference.<br>Pure Silence.</h1>
+            <p class="subcopy">Obsidian One Wireless · Lossless spatial acoustics</p>
+            <span class="cta-pill">Explore Series →</span>
+        </div>
+
+        <div class="telemetry">
+            <div class="status">
+                <span class="spinner" id="spinner"></span>
+                <span id="status-text">Ad idle · awaiting test</span>
+            </div>
+            <div class="progress" id="progress">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // The parent page remounts this iframe for every test and sends exactly one
+        // trigger command after it loads (see src/hooks/useSimulation.ts).
+        const statusTextEl = document.getElementById('status-text');
+        const spinnerEl = document.getElementById('spinner');
+        const progressEl = document.getElementById('progress');
+        const progressBarEl = document.getElementById('progress-bar');
+
+        // Shows a running status with a progress bar (percent of Chrome's limit),
+        // or a final status when `percent` is omitted.
+        function setStatus(msg, percent) {
+            const running = percent !== undefined;
+            statusTextEl.textContent = msg;
+            spinnerEl.style.display = running ? 'inline-block' : 'none';
+            progressEl.style.display = running ? 'block' : 'none';
+            progressBarEl.style.width = `${Math.min(100, percent ?? 0)}%`;
+        }
+
+        // Only reached when Chrome did NOT remove the ad (removal unloads this script).
+        function finish(msg) {
+            setStatus(msg);
+            window.parent.postMessage({ type: 'simulation-complete' }, window.location.origin);
+        }
+
+        // Network (> 4 MB): download the ~7 MB incompressible /ad_image.png repeatedly until
+        // Chrome removes the ad, with a 24 MB safety cap. Looping (rather than one download)
+        // keeps working if Chrome counts fewer bytes than we do, e.g. due to privacy noise.
+        const MB = 1024 * 1024;
+        const NETWORK_LIMIT_BYTES = 4 * MB;
+        const NETWORK_CAP_BYTES = 24 * MB;
+
+        async function runNetwork() {
+            let totalBytes = 0;
+            setStatus('Network: 0.0 MB · limit 4 MB', 0);
+            try {
+                for (let i = 0; totalBytes < NETWORK_CAP_BYTES; i++) {
+                    const response = await fetch(`/ad_image.png?n=${i}&t=${Date.now()}`, { cache: 'no-store' });
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+                    const reader = response.body.getReader();
+                    for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
+                        totalBytes += chunk.value.byteLength;
+                        setStatus(`Network: ${(totalBytes / MB).toFixed(1)} MB · limit 4 MB`, (totalBytes / NETWORK_LIMIT_BYTES) * 100);
+                    }
+                }
+                finish(`${(totalBytes / MB).toFixed(1)} MB loaded, ad NOT removed`);
+            } catch (err) {
+                console.error('[Ad] Network test failed:', err);
+                finish('Network fetch failed');
+            }
+        }
+
+        // CPU: busy-wait the main thread in `chunkMs` slices with `idleMs` pauses, until Chrome
+        // removes the ad or `capMs` is reached. The counter is wall-clock busy time; Chrome counts
+        // thread CPU time, which can be lower on a loaded machine, hence the cap above the limit.
+        function runCpu({ label, limitSec, capMs, chunkMs, idleMs }) {
+            let busyMs = 0;
+            const step = () => {
+                const start = performance.now();
+                while (performance.now() - start < chunkMs) {
+                    // Busy-wait.
+                }
+                busyMs += performance.now() - start;
+
+                const busySec = (busyMs / 1000).toFixed(1);
+                if (busyMs < capMs) {
+                    setStatus(`${label}: ${busySec}s busy · limit ${limitSec}s`, (busyMs / (limitSec * 1000)) * 100);
+                    setTimeout(step, idleMs);
+                } else {
+                    finish(`${label}: ${busySec}s busy, ad NOT removed`);
+                }
+            };
+            setStatus(`${label}: 0.0s busy · limit ${limitSec}s`, 0);
+            setTimeout(step, 16);
+        }
+
+        const COMMANDS = {
+            'trigger-network': runNetwork,
+            // ~100% busy: crosses > 15s in any 30s window.
+            'trigger-cpu-peak': () => runCpu({ label: 'Peak CPU', limitSec: 15, capMs: 28_000, chunkMs: 250, idleMs: 0 }),
+            // 40% busy (200ms on / 300ms off ≈ 12s per 30s): stays under the peak limit,
+            // so only the > 60s total limit can fire.
+            'trigger-cpu-total': () => runCpu({ label: 'Total CPU', limitSec: 60, capMs: 120_000, chunkMs: 200, idleMs: 300 }),
+        };
+
+        window.addEventListener('message', (event) => {
+            if (event.source !== window.parent || event.origin !== window.location.origin) return;
+            COMMANDS[event.data?.type]?.();
+        });
+    </script>
+</body>
+
+</html>
